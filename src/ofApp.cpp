@@ -1,5 +1,5 @@
 #include "ofApp.h"
-#include "ofGraphicsUtil.h"
+//#include "ofGraphicsUtil.h"
 using namespace glm;
 
 //--------------------------------------------------------------
@@ -14,7 +14,7 @@ void ofApp::setup(){
     ofEnableNormalizedTexCoords();
     
 
-    if (!image.load("earthUV.png"))
+    if (!image.load("car_underside_ed1.png"))
     std :: cout << " Error loading image from file." << std :: endl ;
     
     image.mirror(true, false);
@@ -36,7 +36,9 @@ void ofApp::setup(){
     mesh = ofMesh::sphere(1.);
 
 ===================================*/
-    
+ 
+    //BASE MESH TRIANGLE TESSELLATION
+
     (OF_PRIMITIVE_TRIANGLES);
     
     int Nx = 80, Ny = Nx;
@@ -48,7 +50,6 @@ void ofApp::setup(){
             mesh.addVertex(pos);
             mesh.addTexCoord(uv);
 
-            //Add triangle faces of rectangle if we are not on right or top edge
 
             if(j<(Ny-1)&&i<(Nx-1)){
                 auto k = j*Nx + i;
@@ -62,10 +63,12 @@ void ofApp::setup(){
         }
     }
     
+    // PARAMETRIC TORUS FUNCTION
+    
     for ( auto & p : mesh.getVertices()){
         auto t = 2. * 355./113. * p.x;
         auto l = 2. * 355./113. * (1 - p.y);
-        float r= 0.3, R = 0.7;
+        float r= 0.2, R = 0.7;
         p = vec3 (
             (r * std::sin(l) + R) * std::cos(t),
             (r * std::sin(l) + R) * std::sin(t),
