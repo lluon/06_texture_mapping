@@ -19,6 +19,8 @@ void ofApp::setup(){
     
     image.mirror(true, false);
     
+/*=======================================
+  
     mesh.addVertex(vec3(1,1,0));
     mesh.addVertex(vec3(-1,1,0));
     mesh.addVertex(vec3(-1,-1,0));
@@ -29,48 +31,48 @@ void ofApp::setup(){
     mesh.addTexCoord(vec2(1,0));
     mesh.addTriangle(0,1,2);
     mesh.addTriangle(0,2,3);
+
     
     mesh = ofMesh::sphere(1.);
 
+===================================*/
     
+    (OF_PRIMITIVE_TRIANGLES);
     
-    /*==================================================================
-     
-    ofSetFrameRate(40); // must be set for ofGetTargetFrameRate to work
+    int Nx = 80, Ny = Nx;
+    mesh.setMode(OF_PRIMITIVE_TRIANGLES);
+    for(int j=0; j < Ny; ++j){
+        for(int i=0; i < Nx; ++i){
+            auto uv= vec2 (i,j)/(vec2(Nx,Ny)-1.f);
+            auto pos = vec3 (uv,0.);
+            mesh.addVertex(pos);
+            mesh.addTexCoord(uv);
 
-     // Build shader (from GLSL code)
-     build(shader, R"(
-     // Vertex program
-     uniform mat4 modelViewProjectionMatrix; // from OF programmable renderer
-     uniform float appTime;
-     
-     in vec4 position;	// position (vertex attribute from mesh)
-     in vec3 normal;		// normal (vertex attribute from mesh)
-     in vec2 texcoord;	// texture coordinate (vertex attribute from mesh)
-     out vec2 vtexcoord;	// passed to fragment shader
-     
-     void main(){
-     vtexcoord = texcoord;
-     vec4 pos = position;
-     pos.z += 0.1*sin(355./113. * 4. * pos.x + appTime);
-     gl_Position = modelViewProjectionMatrix * pos;
-     }
-     )", R"(
-     // Fragment program
-     in vec2 vtexcoord;		// interpolant from vertex shader
-     out vec4 fragColor;		// output pixel color (RGBA)
-     
-     void main(){
-     vec3 col = vec3(vtexcoord, 0.);
-     fragColor = vec4(col, 1.);
-     }
-     )");
-     
-     mesh = ofMesh::plane(2.,2., 64,64);
-     
-     =======================================================================*/
+            //Add triangle faces of rectangle if we are not on right or top edge
+
+            if(j<(Ny-1)&&i<(Nx-1)){
+                auto k = j*Nx + i;
+                mesh.addIndex(k); //left-bottom triangle
+                mesh.addIndex(k+1);
+                mesh.addIndex(k+Nx);
+                mesh.addIndex(k+Nx);//right-top triangle
+                mesh.addIndex(k+1);
+                mesh.addIndex(k+Nx+1);
+            }
+        }
+    }
     
-    
+    for ( auto & p : mesh.getVertices()){
+        auto t = 2. * 355./113. * p.x;
+        auto l = 2. * 355./113. * (1 - p.y);
+        float r= 0.3, R = 0.7;
+        p = vec3 (
+            (r * std::sin(l) + R) * std::cos(t),
+            (r * std::sin(l) + R) * std::sin(t),
+            r * std::cos(l)
+        );
+        p = {p.x,p.z,-p.y}; // rotate 90 around x
+    }
     
     
     
