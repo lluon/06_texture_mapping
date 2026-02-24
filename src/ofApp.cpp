@@ -30,6 +30,10 @@ void ofApp::setup(){
     mesh.addTriangle(0,1,2);
     mesh.addTriangle(0,2,3);
     
+    mesh = ofMesh::sphere(1.);
+
+    
+    
     /*==================================================================
      
     ofSetFrameRate(40); // must be set for ofGetTargetFrameRate to work
